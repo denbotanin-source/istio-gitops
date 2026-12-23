@@ -11,8 +11,8 @@ spec:
     - destination:
         host: nginx-mesh
         subset: v1
-      weight: 90
+      weight: 50
     - destination:
         host: nginx-mesh
         subset: v2
-      weight: 10
+      weight: 50
