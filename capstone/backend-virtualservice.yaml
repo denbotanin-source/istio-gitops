@@ -1,0 +1,17 @@
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata:
+  name: backend
+  namespace: capstone
+spec:
+  hosts:
+  - backend
+  http:
+  - name: primary
+    route:
+    - destination:
+        host: backend-stable
+      weight: 100
+    - destination:
+        host: backend-canary
+      weight: 0
