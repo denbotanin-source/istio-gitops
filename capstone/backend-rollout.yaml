@@ -21,7 +21,7 @@ spec:
         - containerPort: 80
         env:
         - name: VERSION
-          value: "v1"
+          value: "v2"
   strategy:
     canary:
       canaryService: backend-canary
