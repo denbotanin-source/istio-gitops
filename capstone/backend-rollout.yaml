@@ -17,6 +17,18 @@ spec:
       - name: nginx
         image: nginx:latest
         imagePullPolicy: IfNotPresent
+        command: ["/bin/sh", "-c"]
+        args:
+        - |
+          cat <<'EOF' > /etc/nginx/conf.d/default.conf
+          server {
+            listen 80;
+            location / {
+              return 500;
+            }
+          }
+          EOF
+          nginx -g 'daemon off;'
         ports:
         - containerPort: 80
         env:
