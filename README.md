@@ -57,7 +57,7 @@ Namespace: capstone (istio-injection=enabled, PeerAuthentication: STRICT mTLS)
 ## Структура репозитория
 
 ```text
-~/istio-gitops/
+istio-gitops/
 ├── nginx-mesh/                      # Базовый canary на VirtualService/DestinationRule (namespace default)
 │   ├── destination-rule.yaml
 │   ├── virtual-service.yaml
@@ -304,7 +304,7 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: git@github.com:denbotanin-source/istio-gitops.git
+    repoURL: git@github.com:<your-username>/istio-gitops.git
     targetRevision: main
     path: capstone
   destination:
@@ -415,27 +415,16 @@ kubectl apply --server-side --force-conflicts -n argo-rollouts \
   -f https://github.com/argoproj/argo-rollouts/releases/latest/download/install.yaml
 ```
 
-### 5. Секрет для SSH-доступа Argo CD к GitHub
-
-```bash
-kubectl create secret generic repo-istio-gitops \
-  --namespace argocd \
-  --from-literal=type=git \
-  --from-literal=url=git@github.com:denbotanin-source/istio-gitops.git \
-  --from-file=sshPrivateKey=/home/student/.ssh/id_ed25519
-
-kubectl label secret repo-istio-gitops -n argocd argocd.argoproj.io/secret-type=repository
-kubectl patch secret repo-istio-gitops -n argocd --type merge -p '{"stringData":{"insecure":"true"}}'
-```
-
-### 6. Применение capstone
+### 5. Применение capstone
 
 ```bash
 kubectl create namespace capstone
 kubectl label namespace capstone istio-injection=enabled --overwrite
-kubectl apply -f ~/istio-gitops/capstone/
-kubectl apply -f ~/istio-gitops/argocd-capstone-app.yaml
+kubectl apply -f capstone/
+kubectl apply -f argocd-capstone-app.yaml
 ```
+
+> Доступ Argo CD к вашему Git-репозиторию настраивается стандартно: SSH-ключ в Secret с меткой `argocd.argoproj.io/secret-type=repository` в namespace `argocd`.
 
 ### Port-forward
 
@@ -485,14 +474,7 @@ kubectl port-forward svc/argocd-server -n argocd 8080:443 &
 9. **Argo CD не клонирует репозиторий по SSH (`Permission denied (publickey)`)**  
    Причина: в Secret попал публичный ключ `.pub` вместо приватного, либо не стоит метка `argocd.argoproj.io/secret-type=repository`. Решение: использовать файл без `.pub`, проверить первую строку (`-----BEGIN OPENSSH PRIVATE KEY-----`) и метку секрета.
 
-10. **`git push` запрашивает логин/пароль или `No configured push destination`**  
-    Причина: remote указывает на HTTPS или не настроен. Решение:
-
-    ```bash
-    git remote set-url origin git@github.com:denbotanin-source/istio-gitops.git
-    ```
-
-11. **Отсутствует команда `kubectl argo rollouts`**  
+10. **Отсутствует команда `kubectl argo rollouts`**  
     Решение: установить плагин:
 
     ```bash
@@ -500,9 +482,6 @@ kubectl port-forward svc/argocd-server -n argocd 8080:443 &
     chmod +x kubectl-argo-rollouts-linux-amd64
     sudo mv kubectl-argo-rollouts-linux-amd64 /usr/local/bin/kubectl-argo-rollouts
     ```
-
-12. **Зависание kind-кластера после перезапуска Docker (`etcd failed`, `EOF`, `crictl DeadlineExceeded`)**  
-    Решение: пересоздать кластер (`kind delete cluster --name sre-lab && kind create cluster --name sre-lab`) и восстановить компоненты/образы по инструкции выше.
 
 ---
 
