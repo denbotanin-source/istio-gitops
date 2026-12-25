@@ -1,0 +1,25 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: nginx-rollout-stable
+  namespace: rollout-demo
+spec:
+  ports:
+  - port: 80
+    targetPort: 80
+    name: http
+  selector:
+    app: nginx-rollout
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: nginx-rollout-canary
+  namespace: rollout-demo
+spec:
+  ports:
+  - port: 80
+    targetPort: 80
+    name: http
+  selector:
+    app: nginx-rollout

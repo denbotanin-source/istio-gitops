@@ -1,0 +1,18 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: nginx-mesh-canary
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: git@github.com:denbotanin-source/istio-gitops.git
+    targetRevision: main
+    path: nginx-mesh
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: default
+  syncPolicy:
+    automated:
+      selfHeal: true
+      prune: true

@@ -1,0 +1,17 @@
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata:
+  name: nginx-rollout
+  namespace: rollout-demo
+spec:
+  hosts:
+  - nginx-rollout
+  http:
+  - name: primary
+    route:
+    - destination:
+        host: nginx-rollout-stable
+      weight: 100
+    - destination:
+        host: nginx-rollout-canary
+      weight: 0
